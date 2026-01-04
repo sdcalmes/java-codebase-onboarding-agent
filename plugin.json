@@ -1,0 +1,65 @@
+{
+  "name": "codebase-onboarding",
+  "version": "1.0.0",
+  "description": "AI-assisted codebase onboarding system for rapidly understanding large Java codebases",
+  "author": "Codebase Onboarding Team",
+  "repository": "github:username/codebase-onboarding",
+  "license": "MIT",
+  "engines": {
+    "claude-code": ">=1.0.0"
+  },
+  "agents": [
+    {
+      "name": "onboarding-orchestrator",
+      "path": "agents/onboarding-orchestrator.md",
+      "description": "Drives the entire onboarding process, tracks progress, coordinates other agents"
+    },
+    {
+      "name": "codebase-cartographer",
+      "path": "agents/codebase-cartographer.md",
+      "description": "High-level architecture mapping and orientation"
+    },
+    {
+      "name": "module-archaeologist",
+      "path": "agents/module-archaeologist.md",
+      "description": "Deep-dive into specific modules, packages, or classes"
+    }
+  ],
+  "commands": [
+    {
+      "name": "onboard",
+      "path": "commands/onboard.md",
+      "description": "Start or continue the onboarding process"
+    },
+    {
+      "name": "explore",
+      "path": "commands/explore.md",
+      "description": "Explore and map a codebase or directory"
+    },
+    {
+      "name": "dive",
+      "path": "commands/dive.md",
+      "description": "Deep-dive into a specific module, package, or class"
+    }
+  ],
+  "skills": [
+    {
+      "name": "codebase-explorer",
+      "path": "skills/codebase-explorer/SKILL.md",
+      "description": "Scripts and methodology for exploring Java codebases"
+    },
+    {
+      "name": "onboarding-system",
+      "path": "skills/onboarding-system/SKILL.md",
+      "description": "Six-phase onboarding methodology and templates"
+    }
+  ],
+  "keywords": [
+    "onboarding",
+    "java",
+    "codebase",
+    "architecture",
+    "documentation",
+    "exploration"
+  ]
+}

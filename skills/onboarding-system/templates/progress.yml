@@ -1,0 +1,91 @@
+# Onboarding Progress Tracker
+# Location: .claude/onboarding-progress.yml
+#
+# This file tracks your progress through the onboarding process.
+# It is automatically updated by the onboarding-orchestrator agent.
+
+project: project-name
+started: YYYY-MM-DD
+current_phase: 1
+
+phases:
+  setup:
+    status: not_started  # not_started | in_progress | complete
+    started: null
+    completed: null
+    notes: []
+    
+  cartography:
+    status: not_started
+    started: null
+    completed: null
+    modules_identified: []
+    tech_stack_documented: false
+    entry_points_found: false
+    
+  domain:
+    status: not_started
+    started: null
+    completed: null
+    entities_documented: []
+    glossary_created: false
+    
+  modules:
+    status: not_started
+    started: null
+    completed: null
+    explored: []      # Modules that have been deep-dived
+    pending: []       # Modules still to explore
+    priority_order: []
+    
+  cross_cutting:
+    status: not_started
+    started: null
+    completed: null
+    areas_covered: []
+    # Possible areas: auth, authorization, logging, error_handling, 
+    #                 configuration, caching, transactions
+    
+  contribute:
+    status: not_started
+    started: null
+    completed: null
+    first_pr: null    # PR URL when submitted
+    pr_merged: false
+
+# Questions that need human answers
+questions:
+  # - question: "How does the auth token refresh work?"
+  #   asked: 2025-01-15
+  #   answered: false
+  #   answer: null
+  #   answered_by: null
+
+# Key contacts discovered
+contacts:
+  # - name: "Jane Smith"
+  #   role: "Tech Lead"
+  #   area: "Payments"
+  #   notes: "Best person for architecture questions"
+
+# Key learnings and discoveries
+learnings:
+  # - "The 'legacy' package is deprecated and should be ignored"
+  # - "Always run migrations before starting the app locally"
+
+# Important code locations to remember
+bookmarks:
+  # - path: "src/main/java/com/example/Application.java"
+  #   description: "Main entry point"
+  #   line: 25
+  # - path: "src/main/java/com/example/config/SecurityConfig.java"
+  #   description: "All authentication configuration"
+
+# Time tracking (optional)
+time_spent:
+  setup: 0       # hours
+  cartography: 0
+  domain: 0
+  modules: 0
+  cross_cutting: 0
+  contribute: 0

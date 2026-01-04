@@ -1,0 +1,21 @@
+# Codebase Onboarding System
+node_modules/
+dist/
+*.log
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Build outputs
+target/
+build/
+out/
+
+# Test artifacts
+test-output/

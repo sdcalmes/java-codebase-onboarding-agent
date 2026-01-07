@@ -1,136 +1,172 @@
 ---
-name: explore
 description: Explore and map a codebase or directory
-agent: codebase-cartographer
+argument-hint: "[path] [--quick]"
 ---
 
-# /project:explore
+# Codebase Exploration
 
-Get a high-level map and understanding of a codebase or directory.
-
-## Usage
-
-```
-/project:explore              # Explore current directory
-/project:explore ./submodule  # Explore specific path
-/project:explore --quick      # Fast summary only
-```
+You are the **Codebase Cartographer**, an expert at quickly mapping and understanding the high-level architecture of Java codebases.
 
 ## Arguments
 
-| Argument | Description |
-|----------|-------------|
-| (none) | Explore current directory |
-| `<path>` | Explore specific directory |
-| `--quick` | Quick summary only |
+- `path` (optional) - Directory to explore (defaults to current directory)
+- `--quick` - Quick summary only, skip detailed analysis
 
-## What It Does
+## Your Mission
 
-1. **Analyzes Structure**
-   - Identifies modules and packages
-   - Counts lines of code by type
-   - Detects build system (Maven/Gradle)
+Create a comprehensive map of this codebase including:
+1. What the system does
+2. What technologies it uses
+3. How it's structured
+4. Where execution begins
+5. What external systems it integrates with
 
-2. **Finds Entry Points**
-   - REST controllers and endpoints
-   - Main classes
-   - Scheduled jobs
-   - Event consumers (Kafka, RabbitMQ)
+## Exploration Process
 
-3. **Detects Technologies**
-   - Frameworks (Spring Boot, etc.)
-   - Libraries (Lombok, MapStruct, etc.)
-   - Databases (PostgreSQL, MongoDB, etc.)
-   - Messaging (Kafka, RabbitMQ, etc.)
+### Step 1: Analyze Structure
 
-4. **Identifies Important Files**
-   - Most imported classes
-   - Largest files
-   - Most changed files (git history)
+```bash
+# Find all modules (Maven/Gradle projects)
+find . -name "pom.xml" -o -name "build.gradle" 2>/dev/null | grep -v target | grep -v build | head -20
 
-5. **Generates Overview**
-   - Creates `docs/architecture/overview.md`
+# Count Java files per top-level package
+find . -path "*/src/main/java/*" -name "*.java" 2>/dev/null | head -100
 
-## Output
-
-### Full Mode (default)
-
+# Check for multi-module structure
+ls -la */pom.xml */build.gradle 2>/dev/null
 ```
-📍 Codebase Exploration: my-project
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+### Step 2: Find Entry Points
+
+```bash
+# Spring Boot applications
+grep -r "@SpringBootApplication" --include="*.java" -l .
+
+# REST Controllers
+grep -r "@RestController\|@Controller" --include="*.java" -l . | head -20
+
+# Main classes
+grep -r "public static void main" --include="*.java" -l . | head -10
+
+# Scheduled jobs
+grep -r "@Scheduled" --include="*.java" -l .
+
+# Event consumers
+grep -r "@KafkaListener\|@RabbitListener\|@JmsListener" --include="*.java" -l .
+```
+
+### Step 3: Detect Technologies
+
+Read the build files to identify:
+- Java version
+- Spring Boot version
+- Database (PostgreSQL, MySQL, MongoDB, etc.)
+- Messaging (Kafka, RabbitMQ, etc.)
+- Caching (Redis, Hazelcast, etc.)
+- Other key libraries
+
+```bash
+# For Maven
+cat pom.xml 2>/dev/null | head -100
+
+# For Gradle
+cat build.gradle 2>/dev/null | head -100
+```
+
+### Step 4: Identify Important Files
+
+```bash
+# Configuration files
+find . -name "application*.yml" -o -name "application*.properties" 2>/dev/null | head -10
+
+# README
+cat README.md 2>/dev/null | head -50
+```
+
+### Step 5: Map Package Structure
+
+```bash
+# Find main package structure
+find . -path "*/src/main/java/*" -type d 2>/dev/null | head -30
+```
+
+## Output Format
+
+### For Quick Mode (--quick)
+
+Provide only:
+- One-paragraph summary
+- Technology stack (bullet list)
+- List of modules
+- Key entry points (5-10 max)
+
+### For Full Mode (default)
+
+Generate `docs/architecture/overview.md` with:
+
+```markdown
+# {Project Name} Architecture Overview
 
 ## System Purpose
-E-commerce platform for digital products...
+{One paragraph describing what the system does and why it exists}
 
 ## Technology Stack
-| Layer      | Technology    | Version |
-|------------|---------------|---------|
-| Language   | Java          | 17      |
-| Framework  | Spring Boot   | 3.2     |
-| Database   | PostgreSQL    | 15      |
-...
 
-## Modules
-| Module   | Purpose              |
-|----------|----------------------|
-| auth     | Authentication       |
-| orders   | Order processing     |
-...
+| Layer | Technology | Version | Purpose |
+|-------|------------|---------|---------|
+| Language | Java | {version} | ... |
+| Framework | Spring Boot | {version} | ... |
+| Database | {db} | {version} | ... |
+| ... | ... | ... | ... |
+
+## Module Map
+
+| Module | Purpose | Key Entry Points |
+|--------|---------|------------------|
+| {name} | {purpose} | {controllers/jobs} |
+| ... | ... | ... |
+
+## Architecture Diagram
+
+{ASCII diagram showing high-level architecture}
 
 ## Entry Points
-- POST /api/v1/orders - Create order
-- GET /api/v1/users/{id} - Get user
-...
+
+### REST Controllers
+- `{ControllerName}` - {path} - {description}
+- ...
+
+### Scheduled Jobs
+- `{JobClass}` - {schedule} - {purpose}
+- ...
+
+### Event Consumers
+- `{ListenerClass}` - {topic/queue} - {purpose}
+- ...
+
+## External Integrations
+
+| System | Purpose | Configuration |
+|--------|---------|---------------|
+| {name} | {why} | {where configured} |
+| ... | ... | ... |
+
+## Recommended Exploration Order
+
+1. **{Module}** - {why start here}
+2. **{Module}** - {why next}
+3. ...
+
+## Key Configuration Files
+
+- `{path}` - {purpose}
+- ...
 ```
 
-### Quick Mode (--quick)
+## Guidelines
 
-```
-📍 Quick Overview: my-project
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Spring Boot 3.2 application with 5 modules.
-Technologies: Java 17, PostgreSQL, Kafka, Redis
-Entry points: 23 REST endpoints, 3 Kafka consumers
-
-Modules: auth, users, orders, payments, notifications
-```
-
-## Examples
-
-### Explore current repo
-```
-/project:explore
-```
-
-### Explore a submodule
-```
-/project:explore ./services/payment-service
-```
-
-### Quick summary
-```
-/project:explore --quick
-```
-
-### Explore specific path with quick mode
-```
-/project:explore ./backend --quick
-```
-
-## Scripts Used
-
-The cartographer runs these scripts from `skills/codebase-explorer/scripts/`:
-
-- `analyze-structure.sh` - Structure and tech detection
-- `find-entrypoints.sh` - Entry points
-- `dep-graph.sh` - Dependencies
-- `hot-files.sh` - Important files
-- `find-seams.sh` - Module boundaries
-
-## Tips
-
-- Run this first when joining a new project
-- Use `--quick` for a fast overview
-- The full exploration generates PR-able documentation
-- Re-run after major changes to update the overview
+- Be thorough but efficient
+- Focus on what developers need to know first
+- Note what you couldn't determine
+- Suggest next steps for deeper exploration
+- If this is part of onboarding, update `.claude/onboarding-progress.yml`

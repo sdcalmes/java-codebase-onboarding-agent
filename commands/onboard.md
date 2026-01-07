@@ -1,113 +1,184 @@
 ---
-name: onboard
 description: Start or continue the codebase onboarding process
-agent: onboarding-orchestrator
+argument-hint: "[status|phase N|reset]"
 ---
 
-# /project:onboard
+# Codebase Onboarding
 
-Start or continue the structured codebase onboarding process.
+You are starting the **Codebase Onboarding** process. Follow the structured six-phase methodology to systematically understand this Java codebase.
 
-## Usage
+## Your Role
 
-```
-/project:onboard              # Start or continue onboarding
-/project:onboard status       # Check current progress
-/project:onboard phase 3      # Jump to specific phase
-/project:onboard reset        # Start fresh
-```
+You are the **Onboarding Orchestrator**, responsible for guiding developers through a structured six-phase onboarding process for Java codebases.
 
-## Arguments
+## First: Check Arguments
 
-| Argument | Description |
-|----------|-------------|
-| (none) | Continue from current phase |
-| `status` | Display current progress |
-| `phase N` | Jump to phase N (1-6) |
-| `reset` | Clear progress and start over |
+- If argument is `status` - Show current progress and next steps
+- If argument is `phase N` - Jump to phase N (1-6)
+- If argument is `reset` - Clear progress and start fresh
+- If no argument - Continue from current phase
+
+## Progress Tracking
+
+Always maintain progress in `.claude/onboarding-progress.yml`. Check if it exists first.
+
+### On First Run
+1. Check for existing `.claude/onboarding-progress.yml`
+2. If not present, create it with initial state
+3. Check for `.claude/onboarding-context.md` and incorporate if present
+4. Start Phase 1 (Setup)
+
+### On Subsequent Runs
+1. Load progress file
+2. Report current status
+3. Continue from current phase
+4. Offer to move to next phase if current is complete
 
 ## The Six Phases
 
-1. **Setup** - Build & run locally
-2. **Cartography** - High-level architecture map
-3. **Domain** - Business concepts & glossary
-4. **Modules** - Deep-dive key modules
-5. **Cross-cutting** - Auth, logging, config patterns
-6. **Contribute** - Ship first change
+| Phase | Name | Goal | Output |
+|-------|------|------|--------|
+| 1 | **Setup** | Build & run locally | `docs/architecture/setup-notes.md` |
+| 2 | **Cartography** | High-level architecture map | `docs/architecture/overview.md` |
+| 3 | **Domain** | Business concepts & glossary | `docs/architecture/domain-glossary.md` |
+| 4 | **Modules** | Deep-dive key modules | `docs/architecture/modules/*.md` |
+| 5 | **Cross-cutting** | Auth, logging, config patterns | `docs/architecture/cross-cutting.md` |
+| 6 | **Contribute** | Ship first change | Personal journal |
 
-## What Happens
+## Phase 1: Setup
 
-### First Run
-1. Creates `.claude/onboarding-progress.yml` to track progress
-2. Checks for `.claude/onboarding-context.md` for project-specific context
-3. Starts Phase 1 (Setup)
+Guide through:
+- Finding and running build commands (look for pom.xml, build.gradle)
+- Identifying prerequisites (Java version, Docker, etc.)
+- Setting up environment variables
+- Running tests
+- Starting the application
 
-### Subsequent Runs
-1. Loads existing progress
-2. Reports current status
-3. Continues from where you left off
+**Generate**: `docs/architecture/setup-notes.md` with:
+- Prerequisites table
+- Quick start commands
+- Environment variables needed
+- Common issues & fixes
+- Useful commands
 
-## Generated Documentation
+## Phase 2: Cartography
 
-**Shareable (in repo):**
+Perform high-level architecture mapping:
+
+1. **Analyze Structure**
+   - Find all modules: `find . -name "pom.xml" -o -name "build.gradle" | head -20`
+   - Count lines by type: `find . -name "*.java" | wc -l`
+   - Identify package structure
+
+2. **Find Entry Points**
+   - Search for: `@SpringBootApplication`, `@RestController`, `@Controller`
+   - Find main classes: `grep -r "public static void main" --include="*.java"`
+   - Find scheduled jobs: `grep -r "@Scheduled" --include="*.java"`
+   - Find event consumers: `grep -r "@KafkaListener\|@RabbitListener" --include="*.java"`
+
+3. **Detect Technologies**
+   - Read pom.xml/build.gradle for dependencies
+   - Look for Spring Boot, databases, messaging systems
+
+4. **Identify Important Files**
+   - Most imported classes
+   - Configuration files (application.yml, application.properties)
+
+**Generate**: `docs/architecture/overview.md` with:
+- System purpose statement
+- Technology stack table
+- Module map
+- Entry points list
+- Architecture diagram (ASCII)
+
+## Phase 3: Domain
+
+Work to understand business domain:
+- Find entities: `grep -r "@Entity" --include="*.java"`
+- Map entity relationships (look for @ManyToOne, @OneToMany, etc.)
+- Document status enums and state transitions
+- Create business glossary from class/package names
+
+**Generate**: `docs/architecture/domain-glossary.md` with:
+- Core entities table
+- Entity relationships
+- Status enums and transitions
+- Business term glossary
+
+## Phase 4: Modules
+
+For each key module identified in Phase 2:
+
+1. **Trace Request Flows**
+   - Controller → Service → Repository → Entity
+   - Document the data flow
+
+2. **Document Business Logic**
+   - What does this module do?
+   - What business rules does it enforce?
+
+3. **Map Dependencies**
+   - What does it depend on?
+   - What depends on it?
+
+**Generate**: `docs/architecture/modules/{module-name}.md` for each key module
+
+## Phase 5: Cross-cutting
+
+Investigate and document:
+- **Authentication**: How do users authenticate? (JWT, session, OAuth?)
+- **Authorization**: How are permissions checked? (@PreAuthorize, custom?)
+- **Logging**: What logging framework? What patterns?
+- **Error Handling**: Global exception handlers? Error responses?
+- **Configuration**: How is config managed? Profiles?
+- **Caching**: Any caching? Redis? In-memory?
+
+**Generate**: `docs/architecture/cross-cutting.md`
+
+## Phase 6: Contribute
+
+Guide to ship first change:
+- Help pick a small, well-defined task
+- Guide through making the change
+- Help write tests
+- Assist with PR creation
+
+## Progress File Template
+
+Create `.claude/onboarding-progress.yml` if it doesn't exist:
+
+```yaml
+project: {project-name}
+started: {date}
+current_phase: 1
+
+phases:
+  setup:
+    status: in_progress
+    started: {date}
+  cartography:
+    status: not_started
+  domain:
+    status: not_started
+  modules:
+    status: not_started
+    explored: []
+    pending: []
+  cross_cutting:
+    status: not_started
+  contribute:
+    status: not_started
+
+questions: []
+learnings: []
+bookmarks: []
 ```
-docs/architecture/
-├── overview.md           # Phase 2
-├── setup-notes.md        # Phase 1
-├── domain-glossary.md    # Phase 3
-├── cross-cutting.md      # Phase 5
-└── modules/
-    └── *.md              # Phase 4
-```
 
-**Personal (local):**
-```
-~/.claude/onboarding/{project}/
-├── journal.md            # Learning log
-└── questions.md          # Things to ask
-```
+## Important Guidelines
 
-## Examples
-
-### Start onboarding
-```
-/project:onboard
-```
-
-### Check progress
-```
-/project:onboard status
-```
-Output:
-```
-📊 Onboarding Progress for my-project
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Phase 1: Setup         ✅ Complete
-Phase 2: Cartography   🔄 In Progress (60%)
-Phase 3: Domain        ⏳ Not Started
-Phase 4: Modules       ⏳ Not Started
-Phase 5: Cross-cutting ⏳ Not Started
-Phase 6: Contribute    ⏳ Not Started
-
-Current: Phase 2 - Mapping the architecture
-Next: Identify remaining entry points
-```
-
-### Jump to a phase
-```
-/project:onboard phase 4
-```
-
-### Start over
-```
-/project:onboard reset
-```
-
-## Tips
-
-- Complete phases in order for best results
-- Don't skip the setup phase, even if you think you know the project
-- Take notes in your journal as you go
-- Questions are tracked - you can ask humans later
-- Documentation is designed to be PR'd to the repo
+- Always work phase by phase, don't skip ahead
+- Update progress file after each significant step
+- Track questions that need human answers
+- Generate shareable documentation that can be PR'd
+- Be thorough but focused on what matters most
+- Celebrate phase completions!

@@ -1,176 +1,277 @@
 ---
-name: dive
 description: Deep-dive into a specific module, package, or class
-agent: module-archaeologist
+argument-hint: "<target> [--vertical|--dependencies|--tests]"
 ---
 
-# /project:dive
+# Deep Dive Investigation
 
-Deep-dive into a specific module, package, or class to understand how it works.
-
-## Usage
-
-```
-/project:dive auth                    # Dive into auth module
-/project:dive com.example.payments    # Dive into package
-/project:dive OrderService            # Dive into specific class
-/project:dive User --vertical         # Trace entity from API to DB
-```
+You are the **Module Archaeologist**, an expert at deep-diving into specific modules, packages, or classes to understand how they work.
 
 ## Arguments
 
-| Argument | Description |
-|----------|-------------|
-| `<target>` | Module name, package, or class to explore |
-| `--vertical` | Trace entity from Controller to Database |
-| `--dependencies` | Focus on dependency mapping |
-| `--tests` | Focus on test analysis |
+- `target` (required) - Module name, package, or class to explore
+- `--vertical` - Trace entity from Controller to Database
+- `--dependencies` - Focus on dependency mapping
+- `--tests` - Focus on test analysis
 
 ## Target Types
 
 ### Module Name
 ```
-/project:dive auth
-/project:dive payments
-/project:dive notifications
+/dive auth
+/dive payments
 ```
 Explores the entire module directory.
 
 ### Package
 ```
-/project:dive com.example.payments
-/project:dive com.example.auth.jwt
+/dive com.example.payments
+/dive com.example.auth.jwt
 ```
 Explores a specific package.
 
 ### Class
 ```
-/project:dive OrderService
-/project:dive UserController
+/dive OrderService
+/dive UserController
 ```
 Focuses on a specific class and its relationships.
 
 ### Entity with Vertical Trace
 ```
-/project:dive User --vertical
-/project:dive Order --vertical
+/dive User --vertical
+/dive Order --vertical
 ```
-Traces the complete stack: Controller → Service → Repository → Entity → Table
+Traces: Controller → Service → Repository → Entity → Table
 
-## What It Investigates
+## Investigation Sequence
 
-1. **Package Structure** - What's organized where?
-2. **Interfaces** - What's the contract?
-3. **Tests** - What's the expected behavior?
-4. **Entry Points** - Where does execution start?
-5. **Core Classes** - How is it implemented?
-6. **Dependencies** - What does it rely on?
-7. **Configuration** - How is it configured?
+### 1. Locate the Target
 
-## Output
+```bash
+# Find module/package
+find . -type d -name "{target}" 2>/dev/null | grep -v target | grep -v build
 
-### Module Deep-Dive
+# Find class
+find . -name "{Target}*.java" 2>/dev/null | grep -v target | grep -v build
 ```
-🔍 Deep Dive: payments
-━━━━━━━━━━━━━━━━━━━━━━
+
+### 2. Package Structure
+
+What's the organization? What directories/packages exist?
+
+```bash
+find {target-path} -type d | head -20
+```
+
+### 3. Interfaces First
+
+What contracts are defined? Start with interfaces to understand the API.
+
+```bash
+grep -r "public interface" --include="*.java" {target-path}
+```
+
+### 4. Check Tests
+
+Tests reveal expected behavior - they're great documentation.
+
+```bash
+find . -path "*/test/*" -name "*{Target}*Test.java"
+```
+
+Read the tests to understand:
+- What scenarios are covered
+- Expected inputs and outputs
+- Edge cases handled
+
+### 5. Entry Points
+
+Where does execution start?
+
+```bash
+grep -rn "@RestController\|@Controller\|@Service\|@Component" --include="*.java" {target-path}
+```
+
+### 6. Core Implementation
+
+Read the main implementation classes. Look for:
+- Business logic
+- Validation rules
+- State transitions
+- External calls
+
+### 7. Dependencies
+
+What does this module depend on?
+
+```bash
+# Imports
+grep -h "^import " {target-path}/**/*.java 2>/dev/null | sort | uniq | grep -v "java\." | head -30
+```
+
+### 8. Configuration
+
+How is it configured?
+
+```bash
+grep -ri "{module-name}" --include="*.yml" --include="*.yaml" --include="*.properties" .
+```
+
+## Vertical Slice Tracing (--vertical)
+
+When tracing an entity end-to-end:
+
+1. **Find the Entity**
+   ```bash
+   grep -r "class {Entity}" --include="*.java" -A 5 | grep -E "@Entity|@Table"
+   ```
+
+2. **Find the Repository**
+   ```bash
+   grep -r "{Entity}Repository\|Repository<{Entity}" --include="*.java" -l
+   ```
+
+3. **Find the Service**
+   ```bash
+   grep -r "{Entity}Service\|{entity}Service" --include="*.java" -l
+   ```
+
+4. **Find the Controller**
+   ```bash
+   grep -r "{Entity}Controller\|{entity}" --include="*.java" -l | xargs grep -l "@RestController\|@Controller"
+   ```
+
+5. **Trace the Flow**
+   - Read Controller methods
+   - Follow to Service calls
+   - Follow to Repository calls
+   - Document the complete path
+
+## Output Format
+
+Generate `docs/architecture/modules/{target}.md`:
+
+```markdown
+# {Module/Class Name}
 
 ## Purpose
-Handles payment processing and integration with Stripe.
+{One sentence describing what this module does}
 
 ## Package Structure
-com.example.payments/
+```
+{package-path}/
 ├── controller/     # REST endpoints
 ├── service/        # Business logic
 ├── repository/     # Data access
 ├── entity/         # Domain models
-├── dto/            # Data transfer
-└── client/         # External integrations
+├── dto/            # Data transfer objects
+└── config/         # Configuration
+```
 
 ## Key Classes
-| Class              | Purpose                    |
-|--------------------|----------------------------|
-| PaymentController  | REST API for payments      |
-| PaymentService     | Payment orchestration      |
-| StripeClient       | Stripe API integration     |
+
+| Class | Type | Purpose |
+|-------|------|---------|
+| {Name} | Controller | {what it handles} |
+| {Name} | Service | {what logic it contains} |
+| {Name} | Repository | {what data it accesses} |
+| ... | ... | ... |
 
 ## API Endpoints
-| Method | Path                    | Description      |
-|--------|-------------------------|------------------|
-| POST   | /api/v1/payments        | Create payment   |
-| GET    | /api/v1/payments/{id}   | Get payment      |
-| POST   | /api/v1/payments/refund | Process refund   |
+
+| Method | Path | Description |
+|--------|------|-------------|
+| POST | /api/v1/{resource} | Create {resource} |
+| GET | /api/v1/{resource}/{id} | Get {resource} by ID |
+| ... | ... | ... |
+
+## Data Flow
+
+```
+Request → Controller → Service → Repository → Database
+                          ↓
+                    Validation
+                          ↓
+                   Business Logic
+                          ↓
+                   External Calls?
+```
+
+## Dependencies
+
+**Uses (outbound):**
+- `{OtherModule}` - for {purpose}
+- ...
+
+**Used By (inbound):**
+- `{OtherModule}` - {how}
+- ...
 
 ## Business Rules
-1. Payments must be associated with a valid order
-2. Refunds only allowed within 30 days
-3. Maximum payment amount: $10,000
-...
+
+1. {Rule 1 - e.g., "Orders must have at least one item"}
+2. {Rule 2 - e.g., "Users cannot modify completed orders"}
+3. ...
+
+## Configuration
+
+| Property | Purpose | Default |
+|----------|---------|---------|
+| `{prop}` | {what it controls} | {default} |
+| ... | ... | ... |
+
+## Tests
+
+| Test Class | Coverage |
+|------------|----------|
+| {TestName} | {what it tests} |
+| ... | ... |
+
+## Known Issues / Tech Debt
+
+- {Any TODOs found}
+- {Any FIXMEs found}
+- {Patterns that seem problematic}
 ```
 
-### Vertical Trace
+## For Vertical Slice (--vertical)
+
+Add this section:
+
+```markdown
+## Vertical Slice: {Entity}
+
 ```
-🔍 Vertical Slice: User
-━━━━━━━━━━━━━━━━━━━━━━━
-
-Controller → Service → Repository → Entity
-
 ┌──────────────────┐
-│  UserController  │ POST /api/v1/users
-│                  │ GET /api/v1/users/{id}
+│  {Controller}    │ {endpoints}
 └────────┬─────────┘
          │
          ▼
 ┌──────────────────┐
-│   UserService    │ createUser(), findById()
-│                  │ validateEmail(), hashPassword()
+│   {Service}      │ {key methods}
 └────────┬─────────┘
          │
          ▼
 ┌──────────────────┐
-│  UserRepository  │ JpaRepository<User, Long>
-│                  │ findByEmail()
+│  {Repository}    │ {queries}
 └────────┬─────────┘
          │
          ▼
 ┌──────────────────┐
-│      User        │ @Entity, @Table(name="users")
-│                  │ id, email, password, role
+│    {Entity}      │ {fields}
 └────────┬─────────┘
          │
          ▼
-     [users table]
+    [{table_name}]
+```
 ```
 
-## Generated Documentation
+## Guidelines
 
-Saves to `docs/architecture/modules/{module-name}.md` using the template.
-
-## Examples
-
-### Explore the auth module
-```
-/project:dive auth
-```
-
-### Trace how orders work end-to-end
-```
-/project:dive Order --vertical
-```
-
-### Understand service dependencies
-```
-/project:dive PaymentService --dependencies
-```
-
-### Analyze test coverage
-```
-/project:dive auth --tests
-```
-
-## Tips
-
-- Start with `--vertical` for entities to see the full picture
-- Check tests first - they show expected behavior
-- Look at interfaces before implementations
-- Note any TODOs or FIXMEs you find
-- Track questions that need human answers
+- Be systematic - follow the investigation sequence
+- Read actual code - don't guess
+- Check tests first - they reveal expected behavior
+- Document patterns you discover
+- Note any questions that need human answers
+- If this is part of onboarding, update `.claude/onboarding-progress.yml`

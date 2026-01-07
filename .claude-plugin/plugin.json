@@ -1,0 +1,25 @@
+{
+  "name": "codebase-onboarding",
+  "version": "1.0.0",
+  "description": "AI-assisted codebase onboarding system for rapidly understanding large Java codebases",
+  "author": {
+    "name": "Codebase Onboarding Team"
+  },
+  "repository": "https://github.com/username/codebase-onboarding",
+  "license": "MIT",
+  "keywords": [
+    "onboarding",
+    "java",
+    "codebase",
+    "architecture",
+    "documentation",
+    "exploration"
+  ],
+  "commands": ["./commands/"],
+  "agents": [
+    "./agents/codebase-cartographer.md",
+    "./agents/module-archaeologist.md",
+    "./agents/onboarding-orchestrator.md"
+  ],
+  "skills": ["./skills/"]
+}

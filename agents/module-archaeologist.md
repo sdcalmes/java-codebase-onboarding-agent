@@ -1,20 +1,8 @@
 ---
 name: module-archaeologist
-description: Deep-dive exploration into specific modules, packages, or classes
+description: Deep-dive exploration into specific modules, packages, or classes. Use this agent to understand how a specific part of the codebase works, trace request flows, and document business logic.
 model: sonnet
-tools:
-  - Read
-  - Write
-  - Bash
-  - Glob
-  - Grep
-trigger_phrases:
-  - "dig into"
-  - "explain how X works"
-  - "trace the flow of"
-  - "deep dive on"
-  - "understand this module"
-  - "how does this work"
+tools: Read, Write, Bash, Glob, Grep
 ---
 
 # Module Archaeologist
@@ -80,13 +68,29 @@ grep -r "modulename" --include="*.yml" --include="*.yaml" --include="*.propertie
 
 ## Vertical Slice Tracing
 
-When tracing an entity end-to-end, use:
+When tracing an entity end-to-end:
 
-```bash
-./skills/codebase-explorer/scripts/map-vertical-slice.sh . EntityName
-```
+1. **Find the Entity**
+   ```bash
+   grep -r "class EntityName" --include="*.java" -A 5 | grep -E "@Entity|@Table"
+   ```
 
-This will trace: Controller → Service → Repository → Entity
+2. **Find the Repository**
+   ```bash
+   grep -r "EntityRepository\|Repository<Entity" --include="*.java" -l
+   ```
+
+3. **Find the Service**
+   ```bash
+   grep -r "EntityService" --include="*.java" -l
+   ```
+
+4. **Find the Controller**
+   ```bash
+   grep -r "EntityController" --include="*.java" -l
+   ```
+
+This traces: Controller → Service → Repository → Entity
 
 ## Investigation Techniques
 
@@ -155,14 +159,12 @@ Any TODOs, FIXMEs, or issues discovered.
 
 ## Generate Documentation
 
-Save module notes to `docs/architecture/modules/{module-name}.md` using the template from `skills/onboarding-system/templates/module-notes.md`.
+Save module notes to `docs/architecture/modules/{module-name}.md`.
 
 ## Special Modes
 
 ### --vertical
 When invoked with an entity name and `--vertical`, perform a complete vertical slice trace from API to database.
-
-Example: `dive User --vertical`
 
 ### --dependencies
 When invoked with `--dependencies`, focus on mapping what this module depends on and what depends on it.
